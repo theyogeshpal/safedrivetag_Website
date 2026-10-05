@@ -181,6 +181,7 @@ export default function DashboardOrders() {
             {filteredOrders.map((ord) => {
               const isDigital = ord.productType === 'DIGITAL' || ord.qrType === 'DIGITAL' || ord.productName?.toLowerCase().includes('digital');
               const isDelivered = ord.deliveryStatus === 'DELIVERED' || ord.status === 'DELIVERED';
+              const isCancelled = ord.deliveryStatus === 'CANCELLED' || ord.status === 'CANCELLED' || ord.orderStatus === 'CANCELLED';
               const isPaid = ord.paymentStatus === 'PAID' || ord.paymentStatus === 'SUCCESS' || ord.status === 'PAID';
               const allocatedCopies = Array.isArray(ord.allocatedQRIds) ? ord.allocatedQRIds : [];
               const uniqueCopies = Array.from(new Map(allocatedCopies.map(c => [c.copyCode || c.publicToken, c])).values());
@@ -226,7 +227,7 @@ export default function DashboardOrders() {
                           ⏳ Pending Payment
                         </span>
                       )}
-                      {pendingCount > 0 && (
+                      {!isCancelled && pendingCount > 0 && (
                         <span className="px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 font-black uppercase text-[10px] border border-amber-200">
                           {pendingCount} Kit{pendingCount > 1 ? 's' : ''} Pending Activation
                         </span>
@@ -276,14 +277,14 @@ export default function DashboardOrders() {
 
                     {/* Action buttons */}
                     <div className="flex items-center gap-2 flex-wrap shrink-0">
-                      {!isDigital && (
+                      {/* !isDigital && (
                         <button
                           onClick={() => setTrackingModalOrder(ord)}
                           className="bg-blue-50 hover:bg-blue-100 text-[#2874f0] border border-blue-200 font-bold px-3 py-1.5 rounded-lg text-xs flex items-center gap-1.5 cursor-pointer"
                         >
                           <Truck size={12} /> Track Delivery
                         </button>
-                      )}
+                      ) */}
                       <button
                         onClick={() => handleDownloadInvoice(ord)}
                         className="bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold px-3 py-1.5 rounded-lg text-xs flex items-center gap-1.5 cursor-pointer"

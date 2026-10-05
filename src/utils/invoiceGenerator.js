@@ -18,7 +18,11 @@ export const downloadInvoicePdf = (order, currentUser) => {
 
   // 2. Dynamic Customer & Shipping Info
   const customerName = order.customerName || order.name || currentUser?.name || 'Valued Customer';
-  const customerPhone = order.customerPhone || order.phone || currentUser?.phone || '9876543210';
+  const rawCustomerPhone = order.customerPhone || order.phone || currentUser?.phone || '9876543210';
+  let customerPhone = String(rawCustomerPhone).replace(/^\+/, '');
+  if (customerPhone.startsWith('91') && customerPhone.length > 10) {
+    customerPhone = customerPhone.substring(2);
+  }
   const customerEmail = order.customerEmail || order.email || currentUser?.email || 'support@safedrivetag.com';
   
   const customerState = order.state || currentUser?.state || 'N/A';
@@ -317,7 +321,7 @@ export const downloadInvoicePdf = (order, currentUser) => {
             <div class="address-col">
               <div class="col-heading">Billed To (Customer):</div>
               <div class="customer-name">${customerName}</div>
-              <div>Phone: +91 ${customerPhone.replace(/^91/, '')}</div>
+              <div>Phone: +91 ${customerPhone}</div>
               <div>Email: ${customerEmail}</div>
               <div>Place of Supply: ${placeOfSupply}</div>
             </div>
