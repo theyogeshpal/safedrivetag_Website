@@ -365,12 +365,29 @@ export default function QRScan() {
     try {
       const res = await api.initiateCall(token, callerPhone, reasonText, plateInput);
       if (res.success) {
-        if (res.masked === false || res.provider === 'DIRECT') {
+        if (res.mode === 'PIN_CONNECT' && res.pin) {
+          customSwal.fire({
+            title: 'Masked PIN Ready',
+            html: `<div style="font-size:13px;line-height:1.6;">
+              <p>Dial <strong>${res.dialNumber || 'our masked number'}</strong> and enter PIN:</p>
+              <p style="font-size:24px;font-weight:900;letter-spacing:4px;margin:10px 0;color:#1e8b39;">${res.pin}</p>
+              ${res.dialNumber ? `<a href="tel:${res.dialNumber}" style="display:inline-block;padding:8px 16px;background:#1e8b39;color:#fff;border-radius:8px;font-weight:700;text-decoration:none;">Dial Now</a>` : ''}
+            </div>`,
+            icon: 'success',
+            confirmButtonColor: '#1e8b39'
+          });
+          setActionSuccessMsg(`Dial ${res.dialNumber || 'masked DID'} & enter PIN ${res.pin}`);
+        } else if (res.masked === false || res.provider === 'DIRECT') {
           window.location.href = `tel:${res.targetPhone}`;
+          setActionSuccessMsg('Connecting to owner... Please wait.');
         } else {
-          showToast.success('Call initiated securely.');
+          showToast.success(res.message || 'Masked call initiated securely.');
+          setActionSuccessMsg(
+            res.virtualNumber || res.callerId
+              ? `Connecting via masked number (${res.virtualNumber || res.callerId})... Please answer your phone.`
+              : 'Connecting to owner... Please answer your incoming call.'
+          );
         }
-        setActionSuccessMsg('Connecting to owner... Please wait.');
         setCallCooldown(res.cooldownSeconds || globalSettings.callCooldown || 60);
       } else {
         customSwal.fire({

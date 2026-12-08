@@ -320,6 +320,10 @@ export default function Checkout() {
       const customerFullName = `${formData.firstName.trim()} ${formData.lastName.trim()}`.trim();
       const cleanPhone = formData.phone.replace(/\D/g, '');
       const resolvedProductId = selectedProduct.productId || selectedProduct._id || '6a899b9e719bda67dc3b1a66';
+      const effectiveAddress = formData.address.trim() || (isDigitalProduct ? 'Instant Digital Delivery' : '');
+      const effectiveCity = formData.city.trim() || (isDigitalProduct ? 'Online' : '');
+      const effectiveState = formData.state.trim() || (isDigitalProduct ? 'Online' : 'Uttar Pradesh');
+      const effectivePincode = formData.pincode.trim() || (isDigitalProduct ? '000000' : '');
 
       // Call POST /purchase/create-order
       const createRes = await api.createOrder({
@@ -327,13 +331,13 @@ export default function Checkout() {
         phone: cleanPhone,
         customerName: customerFullName,
         customerEmail: formData.email.trim(),
-        deliveryAddress: formData.address.trim(),
-        city: formData.city.trim(),
-        state: formData.state.trim() || 'Uttar Pradesh',
-        pincode: formData.pincode.trim(),
+        deliveryAddress: effectiveAddress,
+        city: effectiveCity,
+        state: effectiveState,
+        pincode: effectivePincode,
         quantity: quantity || 1,
         name: customerFullName,
-        address: formData.address.trim(),
+        address: effectiveAddress,
       });
 
       if (!createRes.success) {
@@ -351,10 +355,10 @@ export default function Checkout() {
           customerPhone: cleanPhone,
           customerEmail: formData.email.trim(),
           shippingAddress: {
-            address: formData.address.trim(),
-            city: formData.city.trim(),
-            state: formData.state.trim() || 'Uttar Pradesh',
-            pincode: formData.pincode.trim(),
+            address: effectiveAddress,
+            city: effectiveCity,
+            state: effectiveState,
+            pincode: effectivePincode,
           },
           paymentMethod: 'COD',
           razorpayOrderId: createRes.razorpayOrderId || createRes.orderId || `order_${Date.now()}`,
@@ -363,10 +367,10 @@ export default function Checkout() {
           name: customerFullName,
           phone: cleanPhone,
           email: formData.email.trim(),
-          address: formData.address.trim(),
-          city: formData.city.trim(),
-          state: formData.state.trim() || 'Uttar Pradesh',
-          pincode: formData.pincode.trim(),
+          address: effectiveAddress,
+          city: effectiveCity,
+          state: effectiveState,
+          pincode: effectivePincode,
           razorpay_payment_id: `pay_cod_${Date.now()}`,
           razorpay_order_id: createRes.razorpayOrderId || createRes.orderId || `order_${Date.now()}`,
           razorpay_signature: 'cod_valid',
@@ -380,7 +384,7 @@ export default function Checkout() {
             orderNumber: completeRes.orderNumber || completeRes.orderId || `ORD-${Date.now().toString().slice(-6)}`,
             customerName: customerFullName,
             totalAmount,
-            shippingAddress: `${formData.address.trim()}, ${formData.city.trim()} - ${formData.pincode.trim()}`,
+            shippingAddress: `${effectiveAddress}, ${effectiveCity} - ${effectivePincode}`,
           });
         } else {
           setError(completeRes.message || 'COD Order completion failed.');
@@ -400,10 +404,10 @@ export default function Checkout() {
           customerPhone: cleanPhone,
           customerEmail: formData.email.trim(),
           shippingAddress: {
-            address: formData.address.trim(),
-            city: formData.city.trim(),
-            state: formData.state.trim() || 'Uttar Pradesh',
-            pincode: formData.pincode.trim(),
+            address: effectiveAddress,
+            city: effectiveCity,
+            state: effectiveState,
+            pincode: effectivePincode,
           },
           razorpayOrderId: createRes.razorpayOrderId || createRes.orderId || `order_${Date.now()}`,
           razorpayPaymentId: `pay_direct_${Date.now()}`,
@@ -411,10 +415,10 @@ export default function Checkout() {
           name: customerFullName,
           phone: cleanPhone,
           email: formData.email.trim(),
-          address: formData.address.trim(),
-          city: formData.city.trim(),
-          state: formData.state.trim() || 'Uttar Pradesh',
-          pincode: formData.pincode.trim(),
+          address: effectiveAddress,
+          city: effectiveCity,
+          state: effectiveState,
+          pincode: effectivePincode,
           razorpay_payment_id: `pay_direct_${Date.now()}`,
           razorpay_order_id: createRes.razorpayOrderId || createRes.orderId || `order_${Date.now()}`,
           razorpay_signature: 'signature_valid',
@@ -428,7 +432,7 @@ export default function Checkout() {
             orderNumber: completeRes.orderNumber || completeRes.orderId || `ORD-${Date.now().toString().slice(-6)}`,
             customerName: customerFullName,
             totalAmount,
-            shippingAddress: `${formData.address.trim()}, ${formData.city.trim()} - ${formData.pincode.trim()}`,
+            shippingAddress: `${effectiveAddress}, ${effectiveCity} - ${effectivePincode}`,
           });
         } else {
           setError(completeRes.message || 'Order completion failed.');
@@ -439,7 +443,7 @@ export default function Checkout() {
 
       // Open Razorpay Standard Checkout Modal
       const razorpayOptions = {
-        key: createRes.keyId || createRes.key || import.meta.env.VITE_RAZORPAY_KEY_ID || 'rzp_test_6kz5nGEzi8uXRw',
+        key: createRes.keyId || createRes.key || import.meta.env.VITE_RAZORPAY_KEY_ID || 'rzp_live_HGCsLV5PjSYo8F',
         amount: createRes.amount || totalAmount * 100,
         currency: createRes.currency || 'INR',
         name: 'safedrivetag',
@@ -458,10 +462,10 @@ export default function Checkout() {
               customerPhone: cleanPhone,
               customerEmail: formData.email.trim(),
               shippingAddress: {
-                address: formData.address.trim(),
-                city: formData.city.trim(),
-                state: formData.state.trim() || 'Uttar Pradesh',
-                pincode: formData.pincode.trim(),
+                address: effectiveAddress,
+                city: effectiveCity,
+                state: effectiveState,
+                pincode: effectivePincode,
               },
               razorpayOrderId: paymentResponse.razorpay_order_id || createRes.razorpayOrderId || createRes.orderId,
               razorpayPaymentId: paymentResponse.razorpay_payment_id,
@@ -469,10 +473,10 @@ export default function Checkout() {
               name: customerFullName,
               phone: cleanPhone,
               email: formData.email.trim(),
-              address: formData.address.trim(),
-              city: formData.city.trim(),
-              state: formData.state.trim() || 'Uttar Pradesh',
-              pincode: formData.pincode.trim(),
+              address: effectiveAddress,
+              city: effectiveCity,
+              state: effectiveState,
+              pincode: effectivePincode,
               razorpay_payment_id: paymentResponse.razorpay_payment_id,
               razorpay_order_id: paymentResponse.razorpay_order_id || createRes.razorpayOrderId || createRes.orderId,
               razorpay_signature: paymentResponse.razorpay_signature,
@@ -640,7 +644,7 @@ export default function Checkout() {
                 <div className="flex items-center gap-4 pb-4 border-b border-black/5">
                   <div className="w-8 h-8 rounded-full bg-emerald-600 text-white flex items-center justify-center font-black text-sm">1</div>
                   <h2 className="text-xl font-black text-black">
-                    {isDigitalProduct ? 'Contact Details' : 'Delivery & Contact Details'}
+                    Delivery & Contact Details
                   </h2>
                 </div>
                 
@@ -699,62 +703,58 @@ export default function Checkout() {
                   </div>
                 </div>
 
-                {!isDigitalProduct && (
-                  <>
-                    <div className="space-y-1.5">
-                      <label className="text-xs font-bold text-black/70 uppercase tracking-wider ml-1">Street Address *</label>
-                      <input 
-                        type="text" 
-                        required
-                        name="address"
-                        value={formData.address}
-                        onChange={handleChange}
-                        className="w-full bg-black/[0.02] border border-black/10 rounded-xl px-4 py-3 text-sm outline-none focus:border-orange-500 focus:bg-white transition-all font-semibold" 
-                        placeholder="Plot 55, Sector 10, Main Road" 
-                      />
-                    </div>
+                <div className="space-y-1.5">
+                  <label className="text-xs font-bold text-black/70 uppercase tracking-wider ml-1">Street Address *</label>
+                  <input 
+                    type="text" 
+                    required
+                    name="address"
+                    value={formData.address}
+                    onChange={handleChange}
+                    className="w-full bg-black/[0.02] border border-black/10 rounded-xl px-4 py-3 text-sm outline-none focus:border-orange-500 focus:bg-white transition-all font-semibold" 
+                    placeholder="Plot 55, Sector 10, Main Road" 
+                  />
+                </div>
 
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                      <div className="space-y-1.5">
-                        <label className="text-xs font-bold text-black/70 uppercase tracking-wider ml-1">City *</label>
-                        <input 
-                          type="text" 
-                          required
-                          name="city"
-                          value={formData.city}
-                          onChange={handleChange}
-                          className="w-full bg-black/[0.02] border border-black/10 rounded-xl px-4 py-3 text-sm outline-none focus:border-orange-500 focus:bg-white transition-all font-semibold" 
-                          placeholder="Noida" 
-                        />
-                      </div>
-                      <div className="space-y-1.5">
-                        <label className="text-xs font-bold text-black/70 uppercase tracking-wider ml-1">State *</label>
-                        <input 
-                          type="text" 
-                          required
-                          name="state"
-                          value={formData.state}
-                          onChange={handleChange}
-                          className="w-full bg-black/[0.02] border border-black/10 rounded-xl px-4 py-3 text-sm outline-none focus:border-orange-500 focus:bg-white transition-all font-semibold" 
-                          placeholder="Uttar Pradesh" 
-                        />
-                      </div>
-                      <div className="space-y-1.5">
-                        <label className="text-xs font-bold text-black/70 uppercase tracking-wider ml-1">PIN Code *</label>
-                        <input 
-                          type="text" 
-                          maxLength={6}
-                          required
-                          name="pincode"
-                          value={formData.pincode}
-                          onChange={handleChange}
-                          className="w-full bg-black/[0.02] border border-black/10 rounded-xl px-4 py-3 text-sm outline-none focus:border-orange-500 focus:bg-white transition-all font-semibold" 
-                          placeholder="201301" 
-                        />
-                      </div>
-                    </div>
-                  </>
-                )}
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                  <div className="space-y-1.5">
+                    <label className="text-xs font-bold text-black/70 uppercase tracking-wider ml-1">City *</label>
+                    <input 
+                      type="text" 
+                      required
+                      name="city"
+                      value={formData.city}
+                      onChange={handleChange}
+                      className="w-full bg-black/[0.02] border border-black/10 rounded-xl px-4 py-3 text-sm outline-none focus:border-orange-500 focus:bg-white transition-all font-semibold" 
+                      placeholder="Noida" 
+                    />
+                  </div>
+                  <div className="space-y-1.5">
+                    <label className="text-xs font-bold text-black/70 uppercase tracking-wider ml-1">State *</label>
+                    <input 
+                      type="text" 
+                      required
+                      name="state"
+                      value={formData.state}
+                      onChange={handleChange}
+                      className="w-full bg-black/[0.02] border border-black/10 rounded-xl px-4 py-3 text-sm outline-none focus:border-orange-500 focus:bg-white transition-all font-semibold" 
+                      placeholder="Uttar Pradesh" 
+                    />
+                  </div>
+                  <div className="space-y-1.5">
+                    <label className="text-xs font-bold text-black/70 uppercase tracking-wider ml-1">PIN Code *</label>
+                    <input 
+                      type="text" 
+                      maxLength={6}
+                      required
+                      name="pincode"
+                      value={formData.pincode}
+                      onChange={handleChange}
+                      className="w-full bg-black/[0.02] border border-black/10 rounded-xl px-4 py-3 text-sm outline-none focus:border-orange-500 focus:bg-white transition-all font-semibold" 
+                      placeholder="201301" 
+                    />
+                  </div>
+                </div>
               </div>
 
               {/* Payment Method Selector */}
