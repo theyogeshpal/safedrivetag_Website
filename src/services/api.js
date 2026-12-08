@@ -39,9 +39,11 @@ async function apiRequest(endpoint, options = {}) {
     });
     return res.data;
   } catch (err) {
-    console.error(`API Error on [${options.method || 'GET'} ${endpoint}]:`, err);
+    console.error(`API Error on [${options.method || 'GET'} ${endpoint}]:`, err.response?.data || err);
     return {
       success: false,
+      errorCode: err.response?.data?.errorCode,
+      detail: err.response?.data?.detail,
       message: err.response?.data?.message || err.message || 'Network error, please check connection.',
     };
   }
